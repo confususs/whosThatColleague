@@ -94,7 +94,7 @@ export default function App() {
       {spindlePeepz.length > 0 && voysPeepz.length > 0 ? (
         <ColleagueGame
           colleagues={colleagues}
-          totalColleagues={[...spindlePeepz, ...voysPeepz].length}
+          totalColleagues={colleagues.length}
           mode={mode}
         />
       ) : (

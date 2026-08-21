@@ -21,7 +21,7 @@ export default function ColleagueGame({ colleagues, mode, totalColleagues }) {
   const [options, setOptions] = useState([]);
   const [rememberedColleagues, setRememberedColleagues] = useState([]);
 
-  const [best, setBest] = useState(0);
+  const [best, setBest] = useState({ spindle: 0, voys: 0, mixed: 0 });
 
   const updateCard = () => {
     let remainingColleagues = colleagues.filter(
@@ -52,9 +52,16 @@ export default function ColleagueGame({ colleagues, mode, totalColleagues }) {
   };
 
   useEffect(() => {
-    const bestScore = localStorage.getItem('best');
-    if (bestScore) {
-      setBest(bestScore);
+    const storedBest = localStorage.getItem('best');
+    if (storedBest) {
+      try {
+        const parsedBest = JSON.parse(storedBest);
+        if (parsedBest && typeof parsedBest === 'object') {
+          setBest({ spindle: 0, voys: 0, mixed: 0, ...parsedBest });
+        }
+      } catch (error) {
+        // ignore malformed stored score
+      }
     }
     updateCard();
   }, []);
@@ -71,9 +78,10 @@ export default function ColleagueGame({ colleagues, mode, totalColleagues }) {
         setRememberedColleagues([...rememberedColleagues, name]);
       }
 
-      if (rememberedColleagues.length > best) {
-        setBest(rememberedColleagues.length);
-        localStorage.setItem('best', rememberedColleagues.length);
+      if (rememberedColleagues.length > best[mode]) {
+        const newBest = { ...best, [mode]: rememberedColleagues.length };
+        setBest(newBest);
+        localStorage.setItem('best', JSON.stringify(newBest));
       }
     } else {
       setRememberedColleagues([]); // must be frustrating if you have like 90%
@@ -82,7 +90,7 @@ export default function ColleagueGame({ colleagues, mode, totalColleagues }) {
     updateCard();
   };
 
-  let topScore = Math.round((best / totalColleagues) * 100);
+  let topScore = Math.round((best[mode] / totalColleagues) * 100);
   if (topScore > 100) {
     topScore = 100;
   }
